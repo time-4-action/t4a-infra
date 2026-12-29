@@ -24,10 +24,11 @@ services:
     mem_limit: 1g
     networks:
       - monitoring
-      - edge
+      - ops
+      - metrics
     labels:
       - traefik.enable=true
-      - traefik.docker.network=edge
+      - traefik.docker.network=ops
       # t2's Alloy pushes metrics here, behind its own login (ingest-auth, not in git).
       - traefik.http.routers.ingest-metrics.rule=Host(`ingest.time-4-action.com`) && Path(`/api/v1/write`)
       - traefik.http.routers.ingest-metrics.middlewares=ingest-auth@file
@@ -45,10 +46,10 @@ services:
     mem_limit: 768m
     networks:
       - monitoring
-      - edge
+      - ops
     labels:
       - traefik.enable=true
-      - traefik.docker.network=edge
+      - traefik.docker.network=ops
       - traefik.http.routers.ingest-logs.rule=Host(`ingest.time-4-action.com`) && Path(`/loki/api/v1/push`)
       - traefik.http.routers.ingest-logs.middlewares=ingest-auth@file
       - traefik.http.services.ingest-logs.loadbalancer.server.port=3100
@@ -82,10 +83,10 @@ services:
     mem_limit: 512m
     networks:
       - monitoring
-      - edge
+      - ops
     labels:
       - traefik.enable=true
-      - traefik.docker.network=edge
+      - traefik.docker.network=ops
       - traefik.http.routers.grafana.rule=Host(`grafana.time-4-action.com`)
       - traefik.http.routers.grafana.middlewares=ops-auth@file
       - traefik.http.services.grafana.loadbalancer.server.port=3000
@@ -175,7 +176,11 @@ services:
 
 networks:
   monitoring:
-  edge:
+  # Traefik and the ops tools only. These have no login of their own, so apps must not reach them.
+  ops:
+    external: true
+  # Prometheus and the apps that may read metrics (t4a-agent).
+  metrics:
     external: true
   db:
     external: true

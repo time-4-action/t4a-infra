@@ -11,17 +11,17 @@ services:
       - ./pghero.yml:/app/config/pghero.yml:ro
     mem_limit: 384m
     networks:
-      - edge
+      - ops
       - db
     labels:
       - traefik.enable=true
-      - traefik.docker.network=edge
+      - traefik.docker.network=ops
       - traefik.http.routers.pghero.rule=Host(`pghero.time-4-action.com`)
       - traefik.http.routers.pghero.middlewares=ops-auth@file
       - traefik.http.services.pghero.loadbalancer.server.port=8080
 
 networks:
-  edge:
+  ops:
     external: true
   db:
     external: true

@@ -23,15 +23,16 @@ services:
       - /root/.restic-password-t2:/run/secrets/restic-password-t2:ro
     mem_limit: 512m
     networks:
-      - edge
+      - ops
     labels:
       - traefik.enable=true
+      - traefik.docker.network=ops
       - traefik.http.routers.backrest.rule=Host(`backrest.time-4-action.com`)
       - traefik.http.routers.backrest.middlewares=ops-auth@file
       - traefik.http.services.backrest.loadbalancer.server.port=9898
 
 networks:
-  edge:
+  ops:
     external: true
 
 volumes:
