@@ -14,6 +14,12 @@ databases:
   mk-automation:
     url: postgres://pghero:<%= ENV["PGHERO_DB_PASSWORD"] %>@postgres:5432/mk-automation
     explain: false
+  t4a-mcp:
+    url: postgres://pghero:<%= ENV["PGHERO_DB_PASSWORD"] %>@postgres:5432/t4a-mcp
+    explain: false
+  recharge-si:
+    url: postgres://pghero:<%= ENV["PGHERO_DB_PASSWORD"] %>@postgres:5432/recharge-si
+    explain: false
   # The maintenance database: server-wide connections and settings.
   postgres:
     url: postgres://pghero:<%= ENV["PGHERO_DB_PASSWORD"] %>@postgres:5432/postgres
