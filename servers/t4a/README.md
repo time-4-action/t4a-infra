@@ -31,6 +31,7 @@ ssh t4a 'cd /srv/edge && docker compose up -d'
   (`/warranty/wp-content/uploads/arforms/userfiles/` → `/archive/warranty/` in the bucket), as nginx did on t2.
 - `dynamic/middlewares.yml`: `cloudflare-only` (403 unless from https://www.cloudflare.com/ips/; Docker-published ports skip ufw) and `compress`, on every route. If Cloudflare changes its ranges, update this file and `traefik.yml`.
 - Adding an app: put its web service on the external `edge` network with the labels `traefik.enable=true`, `traefik.http.routers.<name>.rule=Host(\`example.com\`)` and `traefik.http.services.<name>.loadbalancer.server.port=<port>` (router names unique on the server). New Cloudflare zone: add its origin cert to `/srv/edge/certs/<zone>/` and `dynamic/tls.yml`.
+- Tools without a login of their own (Grafana, Loki, Prometheus, PgHero, Backrest) are on the external `ops` network with Traefik, never on `edge`, because every app is on `edge`. An app that needs metrics joins the external `metrics` network, where only Prometheus is. New server: `docker network create ops; docker network create metrics` first.
 - Never publish an app port on `0.0.0.0`: Docker bypasses ufw. Use the `edge` network, or `127.0.0.1:<port>` if something on the host needs it.
 - Metrics: the `metrics` entrypoint (`:8082`, not published) serves Prometheus metrics per router, service and entrypoint; `monitoring/` scrapes it as `traefik:8082`. Changing `traefik.yml` needs `docker compose restart traefik` (a second or two without any site).
 

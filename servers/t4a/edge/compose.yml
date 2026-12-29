@@ -15,7 +15,11 @@ services:
       - ./certs:/certs:ro
     networks:
       - edge
+      - ops
 
 networks:
   edge:
     name: edge
+  # Traefik and the ops tools (Grafana, Loki, Prometheus, PgHero, Backrest), never apps: docker network create ops
+  ops:
+    external: true
