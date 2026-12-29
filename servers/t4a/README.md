@@ -198,12 +198,12 @@ Each host has its own proxied CNAME → `production.time-4-action.com`, overridi
 | patrik-warranty-form | `patrik-international.com`, `www.` | `/srv/patrik-warranty` | 4000 | Postgres | 2026-11-03 |
 | t4a-partner-portal-ui | `export.time-4-action.com` | `/srv/export-ui` | 3002 | none (`.env` only; calls `api.`, still on t2) | 2026-11-06 |
 | t4a-mk-automation | `mkauto.time-4-action.com` | `/srv/mk-automation` | 3000 | Postgres `mk-automation` (since 2026-11-07, PR #33 there: 90k rows copied from SQLite, counts matched); `data/`: `public/` (~700 MB of sync files), `cron.json`, `.env`, and `patrik.db` (old SQLite, unused; `patrik.db.pre-postgres` backup) | 2026-11-06 |
-| recharge-partners-integration-api (recharge-si) | `recharge-sources.time-4-action.com` | `/srv/recharge-si` | 4545 | MongoDB `recharge` (user `recharge-si`): run history and the latest feed per source | 2026-11-06 |
+| recharge-partners-integration-api (recharge-si) | `recharge-sources.time-4-action.com` | `/srv/recharge-si` | 4545 | Postgres `recharge-si` (since 2026-12-29, T4A-4: 8,046 runs copied, all equal; the MongoDB copy stays untouched until it is switched off): run history and the latest feed per source | 2026-11-06 |
 | recharge-hub (web, worker, migrate) | `recharge-hub.time-4-action.com` | `/srv/recharge-hub` | 3192 | Postgres `recharge-hub` on the shared Postgres 18 (schemas `public` and `pgboss`, ~2.5 GB); `data/claude-pool` (empty, as on t2) | 2026-11-06 |
 | t4a-partner-portal-api | `api.time-4-action.com` (only `/api/`) | `/srv/export-api` | 3001 | MongoDB `t4a` (user `export-api`); `data/` (`.env`, `pnv/`). CORS from the `api-cors` middleware (the app sets none) | 2026-11-06 |
 | t4a-admin | `admin.time-4-action.com`, `b2b.time-4-action.com` | `/srv/admin` | 3005 | MongoDB `t4a` (user `t4a-admin`) | 2026-11-06 |
 | t4a-chat-ui | `chat.time-4-action.com` | `/srv/chat` | 3003 | MongoDB `t4a` (user `t4a-chat`). Still the old Docker Hub image `time4action/t4a-chat-ui:latest`; the next merge to its `main` is the first CI release | 2026-11-06 |
-| t4a-mcp + chromadb | `mcp.time-4-action.com` | `/srv/mcp` | 8000 | MongoDB `t4a` (user `t4a-mcp`); `chroma_db/` (ChromaDB 0.6.3, no published port), `uploads/`, `bm25_indexes/` | 2026-11-06 |
+| t4a-mcp + chromadb | `mcp.time-4-action.com` | `/srv/mcp` | 8000 | Postgres `t4a-mcp` (since 2026-12-29, T4A-5: 241 sources copied, all equal; the MongoDB copy stays untouched until it is switched off); `chroma_db/` (ChromaDB 0.6.3, no published port), `uploads/`, `bm25_indexes/` | 2026-11-06 |
 
 mk-automation runs the MetaKocka syncs (T4A → CREAGLOBE) on its own schedule (`data/cron.json`, every 15 min). Only one
 copy may ever run: the t2 container is stopped, so never `docker compose start` it while t4a's runs. The same goes for
