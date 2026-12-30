@@ -201,8 +201,8 @@ Each host has its own proxied CNAME → `production.time-4-action.com`, overridi
 | recharge-partners-integration-api (recharge-si) | `recharge-sources.time-4-action.com` | `/srv/recharge-si` | 4545 | Postgres `recharge-si` (since 2026-12-29, T4A-4: 8,046 runs copied, all equal; the MongoDB copy stays untouched until it is switched off): run history and the latest feed per source | 2026-11-06 |
 | recharge-hub (web, worker, migrate) | `recharge-hub.time-4-action.com` | `/srv/recharge-hub` | 3192 | Postgres `recharge-hub` on the shared Postgres 18 (schemas `public` and `pgboss`, ~2.5 GB); `data/claude-pool` (empty, as on t2) | 2026-11-06 |
 | t4a-partner-portal-api | `api.time-4-action.com` (only `/api/`) | `/srv/export-api` | 3001 | MongoDB `t4a` (user `export-api`); `data/` (`.env`, `pnv/`). CORS from the `api-cors` middleware (the app sets none) | 2026-11-06 |
-| t4a-admin | `admin.time-4-action.com`, `b2b.time-4-action.com` | `/srv/admin` | 3005 | MongoDB `t4a` (user `t4a-admin`) | 2026-11-06 |
-| t4a-chat-ui | `chat.time-4-action.com` | `/srv/chat` | 3003 | MongoDB `t4a` (user `t4a-chat`). Still the old Docker Hub image `time4action/t4a-chat-ui:latest`; the next merge to its `main` is the first CI release | 2026-11-06 |
+| t4a-admin | `admin.time-4-action.com`, `b2b.time-4-action.com` | `/srv/admin` | 3005 | Postgres `t4a-admin`, and three tables of `t4a-chat` (since 2026-12-30, T4A-7: all values equal; the MongoDB copy stays untouched until it is switched off) | 2026-11-06 |
+| t4a-chat-ui | `chat.time-4-action.com` | `/srv/chat` | 3003 | Postgres `t4a-chat` (since 2026-12-30, T4A-6: 75 conversations copied, all equal; the MongoDB copy stays untouched until it is switched off) | 2026-11-06 |
 | t4a-mcp + chromadb | `mcp.time-4-action.com` | `/srv/mcp` | 8000 | Postgres `t4a-mcp` (since 2026-12-29, T4A-5: 241 sources copied, all equal; the MongoDB copy stays untouched until it is switched off); `chroma_db/` (ChromaDB 0.6.3, no published port), `uploads/`, `bm25_indexes/` | 2026-11-06 |
 
 mk-automation runs the MetaKocka syncs (T4A → CREAGLOBE) on its own schedule (`data/cron.json`, every 15 min). Only one

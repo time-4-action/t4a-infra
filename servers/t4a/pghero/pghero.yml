@@ -20,6 +20,12 @@ databases:
   recharge-si:
     url: postgres://pghero:<%= ENV["PGHERO_DB_PASSWORD"] %>@postgres:5432/recharge-si
     explain: false
+  t4a-chat:
+    url: postgres://pghero:<%= ENV["PGHERO_DB_PASSWORD"] %>@postgres:5432/t4a-chat
+    explain: false
+  t4a-admin:
+    url: postgres://pghero:<%= ENV["PGHERO_DB_PASSWORD"] %>@postgres:5432/t4a-admin
+    explain: false
   # The maintenance database: server-wide connections and settings.
   postgres:
     url: postgres://pghero:<%= ENV["PGHERO_DB_PASSWORD"] %>@postgres:5432/postgres
