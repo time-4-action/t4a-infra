@@ -33,7 +33,7 @@ ssh t4a 'cd /srv/edge && docker compose up -d'
 - Adding an app: put its web service on the external `edge` network with the labels `traefik.enable=true`, `traefik.http.routers.<name>.rule=Host(\`example.com\`)` and `traefik.http.services.<name>.loadbalancer.server.port=<port>` (router names unique on the server). New Cloudflare zone: add its origin cert to `/srv/edge/certs/<zone>/` and `dynamic/tls.yml`.
 - Tools without a login of their own (Grafana, Loki, Prometheus, PgHero, Backrest) are on the external `ops` network with Traefik, never on `edge`, because every app is on `edge`. An app that needs metrics joins the external `metrics` network, where only Prometheus is. New server: `docker network create ops; docker network create metrics` first.
 - Never publish an app port on `0.0.0.0`: Docker bypasses ufw. Use the `edge` network, or `127.0.0.1:<port>` if something on the host needs it.
-- Metrics: the `metrics` entrypoint (`:8082`, not published) serves Prometheus metrics per router, service and entrypoint; `monitoring/` scrapes it as `traefik:8082`. Changing `traefik.yml` needs `docker compose restart traefik` (a second or two without any site).
+- Metrics: the `metrics` entrypoint (`:8082`, not published) serves Prometheus metrics per router, service and entrypoint; `monitoring/` scrapes it as `traefik:8082`. Apps are only on `websecure` (`asDefault`), so a router label needs no entrypoint. Changing `traefik.yml` needs `docker compose restart traefik` (a second or two without any site).
 
 Plain `http://`: t4a only listens on 443, so without help Cloudflare answers 522 for `http://` on every t4a host.
 Cloudflare "Always Use HTTPS" (zone setting `always_use_https`) is on for `time-4-action.com`, `the-chase-project.com` and
@@ -203,6 +203,7 @@ Each host has its own proxied CNAME → `production.time-4-action.com`, overridi
 | t4a-partner-portal-api | `api.time-4-action.com` (only `/api/`) | `/srv/export-api` | 3001 | MongoDB `t4a` (user `export-api`); `data/` (`.env`, `pnv/`). CORS from the `api-cors` middleware (the app sets none) | 2026-11-06 |
 | t4a-admin | `admin.time-4-action.com`, `b2b.time-4-action.com` | `/srv/admin` | 3005 | Postgres `t4a-admin`, and three tables of `t4a-chat` (since 2026-12-30, T4A-7: all values equal; the MongoDB copy stays untouched until it is switched off) | 2026-11-06 |
 | t4a-chat-ui | `chat.time-4-action.com` | `/srv/chat` | 3003 | Postgres `t4a-chat` (since 2026-12-30, T4A-6: 75 conversations copied, all equal; the MongoDB copy stays untouched until it is switched off) | 2026-11-06 |
+| t4a-auth | `login.time-4-action.com` | `/srv/auth` | 4020 | Postgres `auth`. The login service; no app uses it yet. Setup: `docs/setup.md` in its repository | 2026-12-30 |
 | t4a-mcp + chromadb | `mcp.time-4-action.com` | `/srv/mcp` | 8000 | Postgres `t4a-mcp` (since 2026-12-29, T4A-5: 241 sources copied, all equal; the MongoDB copy stays untouched until it is switched off); `chroma_db/` (ChromaDB 0.6.3, no published port), `uploads/`, `bm25_indexes/` | 2026-11-06 |
 
 mk-automation runs the MetaKocka syncs (T4A → CREAGLOBE) on its own schedule (`data/cron.json`, every 15 min). Only one
@@ -210,7 +211,7 @@ copy may ever run: the t2 container is stopped, so never `docker compose start` 
 recharge-si (hourly partner pulls at :00, Europe/Ljubljana, written to MongoDB), t4a-mcp (its reindex scheduler) and recharge-hub's worker (MetaKocka and
 Shopify jobs every few minutes, pg-boss queue in its database). recharge-hub's database came over with `pg_dump -Fc` and
 `pg_restore --no-owner --role=recharge-hub` into a freshly made database; `--clean` fails on pg-boss's partitioned tables.
-PgHero (`pghero/pghero.yml`) lists every app database: `recharge-hub`, `patrik-warranty`, `agent`, `mk-automation`, plus `postgres`. It ignores
+PgHero (`pghero/pghero.yml`) lists every app database, plus `postgres`. It ignores
 SIGTERM, so `docker compose stop` takes 10 s and kills it; stop it between syncs (:00/:15/:30/:45 take a few seconds).
 `/srv` is in the nightly restic backup, so `patrik.db` is too.
 

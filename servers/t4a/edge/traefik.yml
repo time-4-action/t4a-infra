@@ -10,6 +10,8 @@ providers:
 entryPoints:
   websecure:
     address: ":443"
+    # Routers that name no entrypoint get only this one. Without it they would be on `metrics` (8082) as well.
+    asDefault: true
     http:
       tls: {}
       middlewares:

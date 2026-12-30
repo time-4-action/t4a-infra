@@ -21,6 +21,8 @@
   labels: { name: B2B, group: time-4-action, host: hetzner, module: http_2xx }
 - targets: [https://www.time-4-action.com/]
   labels: { name: time-4-action.com, group: time-4-action, host: hetzner, module: http_2xx }
+- targets: [https://login.time-4-action.com/healthz]
+  labels: { name: Login, group: time-4-action, host: hetzner, module: http_2xx }
 - targets: [https://maintenance.time-4-action.com/banner.json]
   labels: { name: Maintenance banner, group: time-4-action, host: hetzner, module: http_2xx }
 

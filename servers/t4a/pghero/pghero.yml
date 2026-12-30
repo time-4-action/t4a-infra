@@ -26,6 +26,9 @@ databases:
   t4a-admin:
     url: postgres://pghero:<%= ENV["PGHERO_DB_PASSWORD"] %>@postgres:5432/t4a-admin
     explain: false
+  auth:
+    url: postgres://pghero:<%= ENV["PGHERO_DB_PASSWORD"] %>@postgres:5432/auth
+    explain: false
   # The maintenance database: server-wide connections and settings.
   postgres:
     url: postgres://pghero:<%= ENV["PGHERO_DB_PASSWORD"] %>@postgres:5432/postgres
