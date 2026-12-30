@@ -35,6 +35,7 @@ If a whole server is down, nothing posts at all: that needs an outside check
 | `t4a-daily`, `t4a-daily.cron` | `/usr/local/bin/t4a-daily`, `/etc/cron.d/t4a-daily` | both |
 | `t4a-backup-metrics`, `t4a-backup-metrics.cron` | `/usr/local/bin/t4a-backup-metrics`, `/etc/cron.d/t4a-backup-metrics`: hourly at :50 writes each backup's time and size to `/var/lib/t4a-metrics/backups.prom` for Grafana (Backups on the Overview, "Backup missed" alert) | both |
 | `t4a-cleanup`, `t4a-cleanup.cron` | `/usr/local/bin/t4a-cleanup`, `/etc/cron.d/t4a-cleanup`: at 04:30 removes Docker images no container uses except the 2 newest per repository, untagged images, build cache older than 48 h, journal over 200 MB and the package cache | both |
+| `t4a-order-alerts`, `t4a-order-alerts.cron` | `/usr/local/bin/t4a-order-alerts`, `/etc/cron.d/t4a-order-alerts`: every 5 minutes posts order problems newly opened in Recharge Hub and the MetaKocka connector (kind, shop and order number, no customer data). Log: `/var/log/t4a-order-alerts.log`. Try it without posting: `SINCE=2026-12-01 t4a-order-alerts --dry-run` | t4a |
 | `t4a-unit-failed`, `t4a-alert@.service` | `/usr/local/bin/`, `/etc/systemd/system/` | t2 |
 | `on-failure.conf` | `/etc/systemd/system/t4a-backup.service.d/t4a-alert.conf` and the same for `t4a-backup-maintenance.service` | t2 |
 

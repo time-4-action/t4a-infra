@@ -1,0 +1,4 @@
+# New order problems in Recharge Hub and the MetaKocka connector, to Slack. Installed as
+# /etc/cron.d/t4a-order-alerts on t4a only. A failed run is tried again five minutes later from
+# the same point, so nothing is lost; the reason is in the log.
+*/5 * * * * root /usr/local/bin/t4a-order-alerts >> /var/log/t4a-order-alerts.log 2>&1
